@@ -17,18 +17,19 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Распаковка проекта из project.zip
+      - name: Распаковка проекта из zip
         run: |
-          if [ -f project.zip ]; then
-            rm -rf app settings.gradle.kts build.gradle.kts
-            mkdir -p /tmp/proj
-            unzip -q project.zip -d /tmp/proj
-            if [ -f /tmp/proj/settings.gradle.kts ]; then
-              cp -a /tmp/proj/. .
-            else
-              cp -a /tmp/proj/*/ .
-            fi
+          ZIP=$(ls *.zip | head -n 1)
+          echo "Найден архив: $ZIP"
+          rm -rf app gradle settings.gradle.kts build.gradle.kts
+          mkdir -p /tmp/proj
+          unzip -q "$ZIP" -d /tmp/proj
+          if [ -f /tmp/proj/settings.gradle.kts ]; then
+            cp -a /tmp/proj/. .
+          else
+            cp -a /tmp/proj/*/ .
           fi
+          test -f settings.gradle.kts || { echo "ОШИБКА: settings.gradle.kts не найден"; ls -R; exit 1; }
 
       - name: Сборка APK
         run: gradle assembleDebug --no-daemon
